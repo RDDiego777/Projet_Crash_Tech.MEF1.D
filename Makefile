@@ -1,7 +1,8 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -std=c11 -O2
 TARGET = crashTech
-SRCS = main.c csv.c year_data.c age_data.c crash_data.c avl.c
+
+SRCS = main.c csv.c utils.c year_data.c age_data.c crash_data.c avl.c
 OBJS = $(SRCS:.c=.o)
 
 all: $(TARGET)
@@ -9,7 +10,7 @@ all: $(TARGET)
 $(TARGET): $(OBJS)
 	$(CC) $(CFLAGS) -o $(TARGET) $(OBJS)
 
-%.o: %.c crash_tech.h
+%.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
