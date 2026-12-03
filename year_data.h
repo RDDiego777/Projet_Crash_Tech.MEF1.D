@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "csv.h"
+#include "utils.h"
 
 #define START_YEAR 2005
 #define END_YEAR   2024
