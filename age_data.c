@@ -86,7 +86,7 @@ return sum ;
 
 
 
-void pyramid(AgeNode *head, int filter_type, int filter_gender){
+void pyramid(AgeNode *head,int mode, int filter_type, int filter_gender){
   int sum=0;
   AgeNode* current=head;
   while(current!=NULL){
@@ -107,7 +107,19 @@ void pyramid(AgeNode *head, int filter_type, int filter_gender){
         percent = count * 100.0 / sum;
 
         printf("%3d ans | ", current->age);
-        for (int k = 0; k < (int)(percent * 10); k++) {
+
+      if (mode==1) {
+        int h = get_age_count(current, filter_type, 1);
+        int f = get_age_count(current, filter_type, 2);
+        printf("H:%4d  F:%4d | ", h, f) ;
+      } else if (mode==2) {
+        int cond = get_age_count(current,1,filter_gender);
+        int pass = get_age_count(current, 2,filter_gender);
+        int piet = get_age_count(current,3,filter_gender);
+        printf("Cond:%4d  Pass:%4d  Piet:%4d | ", cond, pass, piet);
+      }
+      
+        for (int k = 0; k < (int)(percent * 2); k++) {
             printf("#");
         }
         printf(" | %5.2f %%\n", percent);
@@ -116,29 +128,6 @@ void pyramid(AgeNode *head, int filter_type, int filter_gender){
     }
 }
 
-
-
-int readInt(int min, int max){
-    int value;
-    int ok;
-    int c;
-
-    do {
-        ok = scanf("%d", &value);
-
-        c = getchar();
-        while (c != '\n' && c != EOF) {
-            c = getchar();
-        }
-
-        if (ok != 1 || value < min || value > max) {
-            printf("Saisie invalide, entrez un nombre entre %d et %d : ", min, max);
-            ok = 0;
-        }
-    } while (ok != 1);
-
-    return value;
-}
 
 
 
@@ -186,7 +175,7 @@ printf("\n--- Menu AGE_DATA ---\n");
       printf("Filtrer par genre ? (0 = Tous, 1 = Homme, 2 = Femme) : ");
             filter_gender = readInt(0, 2);
            
-     pyramid(head, filter_type, filter_gender);
+     pyramid(head, choice, filter_type, filter_gender);
     }
         else {
             printf("Choix invalide.\n");
