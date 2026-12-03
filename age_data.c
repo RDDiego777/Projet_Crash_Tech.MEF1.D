@@ -111,12 +111,12 @@ void pyramid(AgeNode *head,int mode, int filter_type, int filter_gender){
       if (mode==1) {
         int h = get_age_count(current, filter_type, 1);
         int f = get_age_count(current, filter_type, 2);
-        printf("H:%4d  F:%4d | ", h, f) ;
+        printf("Hommes : %4d  Femmes : %4d | ", h, f) ;
       } else if (mode==2) {
         int cond = get_age_count(current,1,filter_gender);
         int pass = get_age_count(current, 2,filter_gender);
         int piet = get_age_count(current,3,filter_gender);
-        printf("Cond:%4d  Pass:%4d  Piet:%4d | ", cond, pass, piet);
+        printf("Conducteurs : :%4d  Passagers : %4d  Piétons : %4d | ", cond, pass, piet);
       }
       
         for (int k = 0; k < (int)(percent * 2); k++) {
