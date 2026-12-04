@@ -56,15 +56,32 @@ VehicleNode *AddVehicleAndVictim(VehicleNode *head, const Row *row) {
 }
 
 int compareCrash(int year1, int id1, int year2, int id2){   //Quel accident est plus grand 
-    if(year1<year2 || (year1=year2 && id1<id2)){
+    if(year1<year2 || (year1==year2 && id1<id2)){
         return -1;                    //accident1 plus petit dans l'avl
     }
-    else if(year1>year2 || (year1=year2 && id1>id2)){
+    else if(year1>year2 || (year1==year2 && id1>id2)){
         return 1;
     }
     else{
         return 0;
     }
+
+}
+
+
+CrashNode* createCrash(Row* row){
+    CrashNode* crash=malloc(sizeof(CrashNode));
+    if(crash==NULL){
+        printf("erreur d'allocation !");
+        exit(1);
+    }
+    crash->year=row->year;
+    crash->collision_id=row->collision_id;
+    crash->balance=0;
+    crash->vehicles=NULL;
+    crash->left=NULL;
+    crash->right=NULL;
+    return crash;
 
 }
 
