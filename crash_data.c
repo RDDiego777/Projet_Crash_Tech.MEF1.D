@@ -129,6 +129,19 @@ CrashNode *insertCrash(CrashNode *a, Row *row, int *h) {
 }
 
 void run_crash_data(FILE *file) {
-    (void)file;
-    printf("Mode CRASH_DATA pas encore implemente.\n");
+   void run_crash_data(FILE *file){
+    CrashNode *avl=NULL;
+    int h;
+    Row row;
+    CrashNode *crash;
+    while(read_row(file, &row)==1){                                                //construction de l'arbre  
+        crash=searchCrash(avl, row.year, row.collision_id);
+        if(crash==NULL){
+            h=0;
+            avl=insertCrash(avl, &row, &h);
+            crash=searchCrash(avl, row.year, row.collision_id);
+        }
+        crash->vehicles=AddVehicleAndVictim(crash->vehicles, &row);
+    }
+}
 }
