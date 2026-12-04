@@ -1,36 +1,6 @@
 #include <stdio.h>
 #include "avl.h"
 
-VehicleNode *AddVehicleAndVictim(VehicleNode *head, const Row *row) {
-    VehicleNode *curr = head ;
-    while (curr!=NULL) {
-        if (strcmp(curr->vehicle_id, row->vehicle_id)==0) {
-            curr->victims = addVictims(curr->victims, row) ;
-            return head ;
-        }
-        curr = curr->next ;
-    }
-    VehicleNode *new = malloc(sizeof(VehicleNode)) ;
-    if (new==NULL) {
-        printf("Erreur d'allocation memoire pour un vehicule.\n") ;
-        exit(1) ;
-    }
-    strcpy(new->vehicle_id, row->vehicle_id) ;
-    new->purpose = row->purpose ;
-    new->victims = addVictims(NULL, row) ;
-    new->next = NULL ;
-
-    if (head==NULL) {
-        return new ;
-    }
-    curr = head ;
-    while (curr->next != NULL) {
-        curr = curr->next ;
-    }
-    curr->next = new ;
-    return head ;
-
-}
 
 int max2(int a, int b) {
     if (a > b) {
@@ -63,10 +33,12 @@ int getbalance(const CrashNode *node) {
 
 CrashNode *rotateLeft(CrashNode *a) {
     CrashNode *pivot = a->right;
-    a->right = pivot->left;
-    pivot->left = a;
     int eq_a = a->balance;
     int eq_p = pivot->balance;
+    
+    a->right = pivot->left;
+    pivot->left = a;
+
     a->balance = eq_a - max2(eq_p, 0) - 1;
     pivot->balance = min3(eq_a - 2, eq_a + eq_p - 2, eq_p - 1);
     return pivot;
