@@ -72,3 +72,17 @@ CrashNode *rotateLeft(CrashNode *a) {
     return pivot;
 }
 
+CrashNode* rotate_right(CrashNode *a) {
+    CrashNode *pivot = a->left ;
+    int eq_a = a->balance ;
+    int eq_p = pivot->balance ;
+
+    a->left = pivot->right ;
+    pivot->right = a ;
+
+    a->balance = eq_a - min2(eq_p,0) + 1;
+    pivot->balance = max3(eq_a + 2, eq_a + eq_p + 2, eq_p + 1) ;
+
+    return pivot ;
+
+}
