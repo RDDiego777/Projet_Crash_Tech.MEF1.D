@@ -32,7 +32,27 @@ VehicleNode *AddVehicleAndVictim(VehicleNode *head, const Row *row) {
 
 }
 
+int max2(int a, int b) {
+    if (a > b) {
+        return a;
+    }
+    return b;
+}
 
+int min2(int a, int b) {
+    if (a < b) {
+        return a;
+    }
+    return b;
+}
+
+int max3(int a, int b, int c) {
+    return max2(max2(a, b), c);
+}
+
+int min3(int a, int b, int c) {
+    return min2(min2(a, b), c);
+}
 
 int getheight(const CrashNode *node) {
     if (node==NULL) {
