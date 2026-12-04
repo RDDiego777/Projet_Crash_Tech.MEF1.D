@@ -58,3 +58,13 @@ CrashNode* rotate_right(CrashNode *a) {
     return pivot ;
 
 }
+
+CrashNode *doubleRotateLeft(CrashNode *a) {
+    a->right = rotateRight(a->right);
+    return rotateLeft(a);
+}
+
+CrashNode *doubleRotateRight(CrashNode *a) {
+    a->left = rotateLeft(a->left);
+    return rotateRight(a);
+}
