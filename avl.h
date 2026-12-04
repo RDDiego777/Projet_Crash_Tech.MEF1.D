@@ -19,8 +19,7 @@ typedef struct VehicleNode {
 typedef struct CrashNode {
 int year ;
 int collision_id ;
-int location ;
-int height ;
+int balance ;
 VehicleNode *vehicles ;
 struct CrashNode *left ;
 struct CrashNode *right ;
