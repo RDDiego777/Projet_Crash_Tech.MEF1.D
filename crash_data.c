@@ -85,6 +85,32 @@ CrashNode* createCrash(Row* row){
 
 }
 
+CrashNode *insertCrash(CrashNode *a, Row *row, int *h) {
+    if (a == NULL) {
+        *h = 1;                                  
+        return createCrash(row);
+    } else if (compareCrash(row->year, row->collision_id, a->year, a->collision_id) < 0) {
+        a->left = insertCrash(a->left, row, h);
+        *h = -*h;                                 
+    } else if (compareCrash(row->year, row->collision_id, a->year, a->collision_id) > 0) {
+        a->right = insertCrash(a->right, row, h);
+    } else {
+        *h = 0;                                 
+        return a;
+    }
+
+    if (*h != 0) {
+        a->balance = a->balance + *h;
+        a = balanceAVL(a);
+        if (a->balance == 0) {
+            *h = 0;                              
+        } else {
+            *h = 1;
+        }
+    }
+    return a;
+}
+
 void run_crash_data(FILE *file) {
     (void)file;
     printf("Mode CRASH_DATA pas encore implemente.\n");
