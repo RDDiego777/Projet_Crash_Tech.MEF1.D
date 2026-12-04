@@ -85,6 +85,22 @@ CrashNode* createCrash(Row* row){
 
 }
 
+CrashNode* searchCrash(CrashNode* crash, int year, int collision_id){
+    if(crash==NULL){
+        return NULL;
+    }
+    if(compareCrash(year, collision_id, crash->year, crash->collision_id)==-1){
+        return searchCrash(crash->left, year, collision_id);
+    }
+    else if(compareCrash(year, collision_id, crash->year, crash->collision_id)==1){
+        return searchCrash(crash->right, year, collision_id);
+    }
+    else{
+        return crash;
+    }
+
+}
+
 CrashNode *insertCrash(CrashNode *a, Row *row, int *h) {
     if (a == NULL) {
         *h = 1;                                  
