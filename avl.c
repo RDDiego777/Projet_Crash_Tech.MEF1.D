@@ -54,13 +54,20 @@ int min3(int a, int b, int c) {
     return min2(min2(a, b), c);
 }
 
-int getheight(const CrashNode *node) {
-    if (node==NULL) {
-        return 0 ;
+CrashNode *createCrash(int year, int collision_id) {
+    CrashNode *new = malloc(sizeof(CrashNode));
+    if (new == NULL) {
+        printf("Erreur d'allocation memoire pour un accident.\n");
+        exit(1);
     }
-    return node->height ;
+    new->year = year;
+    new->collision_id = collision_id;
+    new->balance = 0;
+    new->vehicles = NULL;
+    new->left = NULL;
+    new->right = NULL;
+    return new;
 }
-
 
 
 int getbalance(const CrashNode *node) {
