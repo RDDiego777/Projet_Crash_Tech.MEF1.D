@@ -14,21 +14,21 @@ VictimNode* createVictims(Row* row){
     return v;
 }
 
-VehicleNode* addVictims(VehicleNode* ve, Row* row){
+void addVictims(VehicleNode* ve, Row* row){
     if(ve==NULL){
-        return NULL;
+        return;
     }
     VictimNode* new=createVictims(row);
     new->next=ve->victims;
     ve->victims=new;
-    return ve;
+    
 }
 
 VehicleNode *AddVehicleAndVictim(VehicleNode *head, const Row *row) {
     VehicleNode *curr = head ;
     while (curr!=NULL) {
         if (strcmp(curr->vehicle_id, row->vehicle_id)==0) {
-            curr->victims = addVictims(curr->victims, row) ;
+            addVictims(curr, row) ;
             return head ;
         }
         curr = curr->next ;
@@ -40,7 +40,8 @@ VehicleNode *AddVehicleAndVictim(VehicleNode *head, const Row *row) {
     }
     strcpy(new->vehicle_id, row->vehicle_id) ;
     new->purpose = row->purpose ;
-    new->victims = addVictims(NULL, row) ;
+    new->victims = NULL;
+    addVictims(new, row);
     new->next = NULL ;
 
     if (head==NULL) {
