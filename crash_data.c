@@ -24,6 +24,37 @@ VehicleNode* addVictims(VehicleNode* ve, Row* row){
     return ve;
 }
 
+VehicleNode *AddVehicleAndVictim(VehicleNode *head, const Row *row) {
+    VehicleNode *curr = head ;
+    while (curr!=NULL) {
+        if (strcmp(curr->vehicle_id, row->vehicle_id)==0) {
+            curr->victims = addVictims(curr->victims, row) ;
+            return head ;
+        }
+        curr = curr->next ;
+    }
+    VehicleNode *new = malloc(sizeof(VehicleNode)) ;
+    if (new==NULL) {
+        printf("Erreur d'allocation memoire pour un vehicule.\n") ;
+        exit(1) ;
+    }
+    strcpy(new->vehicle_id, row->vehicle_id) ;
+    new->purpose = row->purpose ;
+    new->victims = addVictims(NULL, row) ;
+    new->next = NULL ;
+
+    if (head==NULL) {
+        return new ;
+    }
+    curr = head ;
+    while (curr->next != NULL) {
+        curr = curr->next ;
+    }
+    curr->next = new ;
+    return head ;
+
+}
+
 int compareCrash(int year1, int id1, int year2, int id2){   //Quel accident est plus grand 
     if(year1<year2 || (year1=year2 && id1<id2)){
         return -1;                    //accident1 plus petit dans l'avl
