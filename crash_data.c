@@ -101,7 +101,7 @@ CrashNode *insertCrash(CrashNode *a, Row *row, int *h) {
 
     if (*h != 0) {
         a->balance = a->balance + *h;
-        a = balanceAVL(a);
+        a = balance(a);
         if (a->balance == 0) {
             *h = 0;                              
         } else {
