@@ -24,12 +24,6 @@ int min3(int a, int b, int c) {
     return min2(min2(a, b), c);
 }
 
-int getbalance(const CrashNode *node) {
-    if (node==NULL) {
-        return 0 ;
-    }
-    return getheight(node->left) - getheight(node->right) ;
-}
 
 CrashNode *rotateLeft(CrashNode *a) {
     CrashNode *pivot = a->right;
