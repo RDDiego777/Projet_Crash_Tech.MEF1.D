@@ -59,12 +59,33 @@ CrashNode* rotate_right(CrashNode *a) {
 
 }
 
-CrashNode *doubleRotateLeft(CrashNode *a) {
-    a->right = rotateRight(a->right);
-    return rotateLeft(a);
+CrashNode *double_rotate_left(CrashNode *a) {
+    a->right = rotate_right(a->right);
+    return rotate_left(a);
 }
 
-CrashNode *doubleRotateRight(CrashNode *a) {
-    a->left = rotateLeft(a->left);
-    return rotateRight(a);
+CrashNode *double_rotate-right(CrashNode *a) {
+    a->left = rotate_left(a->left);
+    return rotate_right(a);
+}
+
+Crashnode* balance(CrashNode *a) {
+    if (a==NULL) {
+        return NULL ;
+    }
+    if (a->balance >= 2) {
+        if (a->right->balance >= 0) {
+            return rotate_left(a);
+        } else {
+            return double_rotate_left(a) ;
+        }
+    }
+    else if (a->balance <= -2){
+        if (a->left <= 0) {
+            return rotate_right(a);
+        } else {
+            return double_rotate_right(a) ;
+        }
+    }
+    return a ;
 }
