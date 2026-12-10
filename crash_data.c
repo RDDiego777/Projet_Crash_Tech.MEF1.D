@@ -1,6 +1,6 @@
 #include "crash_data.h"
 
-VictimNode* createVictims(Row* row){
+VictimNode* createVictims(const Row* row){
     VictimNode* v=malloc(sizeof(VictimNode));
     if(v==NULL){
         printf("erreur d'allocation !");
@@ -129,7 +129,6 @@ CrashNode *insertCrash(CrashNode *a, Row *row, int *h) {
 }
 
 void run_crash_data(FILE *file) {
-   void run_crash_data(FILE *file){
     CrashNode *avl=NULL;
     int h;
     Row row;
