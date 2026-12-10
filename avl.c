@@ -1,6 +1,4 @@
-#include <stdio.h>
 #include "avl.h"
-
 
 int max2(int a, int b) {
     if (a > b) {
@@ -24,12 +22,11 @@ int min3(int a, int b, int c) {
     return min2(min2(a, b), c);
 }
 
-
-CrashNode *rotateLeft(CrashNode *a) {
+CrashNode *rotate_left(CrashNode *a) {
     CrashNode *pivot = a->right;
     int eq_a = a->balance;
     int eq_p = pivot->balance;
-    
+
     a->right = pivot->left;
     pivot->left = a;
 
@@ -38,48 +35,73 @@ CrashNode *rotateLeft(CrashNode *a) {
     return pivot;
 }
 
-CrashNode* rotateRight(CrashNode *a) {
-    CrashNode *pivot = a->left ;
-    int eq_a = a->balance ;
-    int eq_p = pivot->balance ;
+CrashNode *rotate_right(CrashNode *a) {
+    CrashNode *pivot = a->left;
+    int eq_a = a->balance;
+    int eq_p = pivot->balance;
 
-    a->left = pivot->right ;
-    pivot->right = a ;
+    a->left = pivot->right;
+    pivot->right = a;
 
-    a->balance = eq_a - min2(eq_p,0) + 1;
-    pivot->balance = max3(eq_a + 2, eq_a + eq_p + 2, eq_p + 1) ;
+    a->balance = eq_a - min2(eq_p, 0) + 1;
+    pivot->balance = max3(eq_a + 2, eq_a + eq_p + 2, eq_p + 1);
 
-    return pivot ;
-
+    return pivot;
 }
 
 CrashNode *double_rotate_left(CrashNode *a) {
-    a->right = rotateRight(a->right);
-    return rotateLeft(a);
+    a->right = rotate_right(a->right);
+    return rotate_left(a);
 }
 
 CrashNode *double_rotate_right(CrashNode *a) {
-    a->left = rotateLeft(a->left);
-    return rotateRight(a);
+    a->left = rotate_left(a->left);
+    return rotate_right(a);
 }
 
-Crashnode* balance(CrashNode *a) {
-    if (a==NULL) {
-        return NULL ;
+CrashNode *balance(CrashNode *a) {
+    if (a == NULL) {
+        return NULL;
     }
     if (a->balance >= 2) {
         if (a->right->balance >= 0) {
-            return rotateLeft(a);
+            return rotate_left(a);
         } else {
-            return double_rotate_left(a) ;
+            return double_rotate_left(a);
         }
     }
-    else if (a->balance <= -2){
+    else if (a->balance <= -2) {
         if (a->left->balance <= 0) {
-            return rotateRight(a);
+            return rotate_right(a);
         } else {
-            return double_rotate_right(a) ;
+            return double_rotate_right(a);
         }
     }
-    return a ;
+    return a;
+}
+
+void free_avl(CrashNode *root) {
+    if (root == NULL) {
+        return;
+    }
+
+    free_avl(root->left);
+    free_avl(root->right);
+
+    VehicleNode *veh = root->vehicles;
+    VehicleNode *tmp_veh;
+    while (veh != NULL) {
+        VictimNode *vic = veh->victims;
+        VictimNode *tmp_vic;
+        while (vic != NULL) {
+            tmp_vic = vic->next;
+            free(vic);
+            vic = tmp_vic;
+        }
+        tmp_veh = veh->next;
+        free(veh);
+        veh = tmp_veh;
+    }
+
+    free(root);
 }
