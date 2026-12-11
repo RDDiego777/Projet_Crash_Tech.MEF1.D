@@ -6,6 +6,7 @@
 #include <string.h>
 #include "csv.h"
 
+// 3e etage : liste chainee des victimes d un vehicule
 typedef struct VictimNode {
     int age;
     int user_type;
@@ -14,6 +15,7 @@ typedef struct VictimNode {
     struct VictimNode *next;
 } VictimNode;
 
+// 2e etage : liste chainee des vehicules impliques dans un accident
 typedef struct VehicleNode {
     char vehicle_id[16];
     int purpose;
@@ -21,6 +23,7 @@ typedef struct VehicleNode {
     struct VehicleNode *next;
 } VehicleNode;
 
+// 1er etage : noeud de l avl = 1 accident unique
 typedef struct CrashNode {
     int year;
     int collision_id;
