@@ -9,8 +9,8 @@
 
 int main(int argc, char *argv[]){
     
-    FILE *file=NULL;
-    char header[200];
+    FILE *fichier=NULL;
+    char entete[200];
 
     if(argc!=3){
         printf("Utilisation : ./crashTech MODE fichier.csv \nMODE : YEAR_DATA, AGE_DATA ou CRASH_DATA\n");
@@ -22,24 +22,24 @@ int main(int argc, char *argv[]){
         exit(1);
     }
     
-    file=fopen(argv[2], "r");                           
-    if (file==NULL) {
+    fichier=fopen(argv[2], "r");                           
+    if (fichier==NULL) {
         printf("Ouverture du fichier %s impossible\n", argv[2]);
         exit(1);
     }
 
-    fgets(header, 200, file);
+    fgets(entete, 200, fichier);
 
     if(strcmp(argv[1], "YEAR_DATA")==0){
-        run_year_data(file);
+        lancer_mode_annee(fichier);
     }
     else if(strcmp(argv[1], "AGE_DATA")==0){
-        run_age_data(file);
+        lancer_mode_age(fichier);
     }
     else{
-        run_crash_data(file);
+        lancer_mode_accident(fichier);
     }
     
-    fclose(file);
+    fclose(fichier);
     return 0;
 }

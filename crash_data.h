@@ -8,14 +8,14 @@
 #include "utils.h"
 #include "avl.h"
 
-VictimNode *createVictims(const Row *row);
-void addVictims(VehicleNode *ve, const Row *row);
-VehicleNode *AddVehicleAndVictim(VehicleNode *head, const Row *row);
-int compareCrash(int year1, int id1, int year2, int id2);
-CrashNode *createCrash(const Row *row);
-CrashNode *searchCrash(CrashNode *crash, int year, int collision_id);
-CrashNode *insertCrash(CrashNode *a, const Row *row, int *h);
-void displayCrash(const CrashNode *crash);
-void run_crash_data(FILE *file);
+NoeudVictime *creer_victime(const Ligne *ligne);
+void ajouter_victime(NoeudVehicule *ve, const Ligne *ligne);
+NoeudVehicule *ajouter_vehicule_et_victime(NoeudVehicule *tete, const Ligne *ligne);
+int comparer_accidents(int annee1, int id1, int annee2, int id2);
+NoeudAccident *creer_accident(const Ligne *ligne);
+NoeudAccident *rechercher_accident(NoeudAccident *accident, int annee, int id_collision);
+NoeudAccident *inserer_accident(NoeudAccident *a, const Ligne *ligne, int *h);
+void afficher_accident(const NoeudAccident *accident);
+void lancer_mode_accident(FILE *fichier);
 
 #endif

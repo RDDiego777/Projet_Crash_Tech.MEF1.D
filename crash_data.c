@@ -1,69 +1,69 @@
 #include "crash_data.h"
 
-VictimNode *createVictims(const Row *row) {
-    VictimNode *v = malloc(sizeof(VictimNode));
+NoeudVictime *creer_victime(const Ligne *ligne) {
+    NoeudVictime *v = malloc(sizeof(NoeudVictime));
     if (v == NULL) {
         printf("Erreur d'allocation memoire !\n");
         exit(1);
     }
-    if (row->birth_year > 0 && row->year >= row->birth_year) {
-        v->age = row->year - row->birth_year;
+    if (ligne->annee_naissance > 0 && ligne->annee >= ligne->annee_naissance) {
+        v->age = ligne->annee - ligne->annee_naissance;
     } else {
         v->age = -1;
     }
-    v->user_type = row->user_type;
-    v->gender = row->gender;
-    v->severity = row->severity;
-    v->next = NULL;
+    v->type_usager = ligne->type_usager;
+    v->genre = ligne->genre;
+    v->gravite = ligne->gravite;
+    v->suivant = NULL;
     return v;
 }
 
-void addVictims(VehicleNode *ve, const Row *row) {
+void ajouter_victime(NoeudVehicule *ve, const Ligne *ligne) {
     if (ve == NULL) {
         return;
     }
-    VictimNode *new = createVictims(row);
-    new->next = ve->victims;
-    ve->victims = new;
+    NoeudVictime *nouveau = creer_victime(ligne);
+    nouveau->suivant = ve->victimes;
+    ve->victimes = nouveau;
 }
 
-VehicleNode *AddVehicleAndVictim(VehicleNode *head, const Row *row) {
-    VehicleNode *curr = head;
-    while (curr != NULL) {
-        if (strcmp(curr->vehicle_id, row->vehicle_id) == 0) {
-            addVictims(curr, row);
-            return head;
+NoeudVehicule *ajouter_vehicule_et_victime(NoeudVehicule *tete, const Ligne *ligne) {
+    NoeudVehicule *courant = tete;
+    while (courant != NULL) {
+        if (strcmp(courant->id_vehicule, ligne->id_vehicule) == 0) {
+            ajouter_victime(courant, ligne);
+            return tete;
         }
-        curr = curr->next;
+        courant = courant->suivant;
     }
 
-    VehicleNode *new = malloc(sizeof(VehicleNode));
-    if (new == NULL) {
+    NoeudVehicule *nouveau = malloc(sizeof(NoeudVehicule));
+    if (nouveau == NULL) {
         printf("Erreur d'allocation memoire pour un vehicule.\n");
         exit(1);
     }
-    strcpy(new->vehicle_id, row->vehicle_id);
-    new->purpose = row->purpose;
-    new->victims = NULL;
-    addVictims(new, row);
-    new->next = NULL;
+    strcpy(nouveau->id_vehicule, ligne->id_vehicule);
+    nouveau->trajet = ligne->trajet;
+    nouveau->victimes = NULL;
+    ajouter_victime(nouveau, ligne);
+    nouveau->suivant = NULL;
 
-    if (head == NULL) {
-        return new;
+    if (tete == NULL) {
+        return nouveau;
     }
-    curr = head;
-    while (curr->next != NULL) {
-        curr = curr->next;
+    courant = tete;
+    while (courant->suivant != NULL) {
+        courant = courant->suivant;
     }
-    curr->next = new;
-    return head;
+    courant->suivant = nouveau;
+    return tete;
 }
 
-int compareCrash(int year1, int id1, int year2, int id2) {
-    if (year1 < year2 || (year1 == year2 && id1 < id2)) {
+int comparer_accidents(int annee1, int id1, int annee2, int id2) {
+    if (annee1 < annee2 || (annee1 == annee2 && id1 < id2)) {
         return -1;
     }
-    else if (year1 > year2 || (year1 == year2 && id1 > id2)) {
+    else if (annee1 > annee2 || (annee1 == annee2 && id1 > id2)) {
         return 1;
     }
     else {
@@ -71,47 +71,47 @@ int compareCrash(int year1, int id1, int year2, int id2) {
     }
 }
 
-CrashNode *createCrash(const Row *row) {
-    CrashNode *crash = malloc(sizeof(CrashNode));
-    if (crash == NULL) {
+NoeudAccident *creer_accident(const Ligne *ligne) {
+    NoeudAccident *accident = malloc(sizeof(NoeudAccident));
+    if (accident == NULL) {
         printf("Erreur d'allocation memoire !\n");
         exit(1);
     }
-    crash->year = row->year;
-    crash->collision_id = row->collision_id;
-    crash->balance = 0;
-    crash->vehicles = NULL;
-    crash->left = NULL;
-    crash->right = NULL;
-    return crash;
+    accident->annee = ligne->annee;
+    accident->id_collision = ligne->id_collision;
+    accident->equilibre = 0;
+    accident->vehicules = NULL;
+    accident->gauche = NULL;
+    accident->droite = NULL;
+    return accident;
 }
 
-CrashNode *searchCrash(CrashNode *crash, int year, int collision_id) {
-    if (crash == NULL) {
+NoeudAccident *rechercher_accident(NoeudAccident *accident, int annee, int id_collision) {
+    if (accident == NULL) {
         return NULL;
     }
-    if (compareCrash(year, collision_id, crash->year, crash->collision_id) == -1) {
-        return searchCrash(crash->left, year, collision_id);
+    if (comparer_accidents(annee, id_collision, accident->annee, accident->id_collision) == -1) {
+        return rechercher_accident(accident->gauche, annee, id_collision);
     }
-    else if (compareCrash(year, collision_id, crash->year, crash->collision_id) == 1) {
-        return searchCrash(crash->right, year, collision_id);
+    else if (comparer_accidents(annee, id_collision, accident->annee, accident->id_collision) == 1) {
+        return rechercher_accident(accident->droite, annee, id_collision);
     }
     else {
-        return crash;
+        return accident;
     }
 }
 
-CrashNode *insertCrash(CrashNode *a, const Row *row, int *h) {
+NoeudAccident *inserer_accident(NoeudAccident *a, const Ligne *ligne, int *h) {
     if (a == NULL) {
         *h = 1;
-        return createCrash(row);
+        return creer_accident(ligne);
     }
-    else if (compareCrash(row->year, row->collision_id, a->year, a->collision_id) < 0) {
-        a->left = insertCrash(a->left, row, h);
+    else if (comparer_accidents(ligne->annee, ligne->id_collision, a->annee, a->id_collision) < 0) {
+        a->gauche = inserer_accident(a->gauche, ligne, h);
         *h = -*h;
     }
-    else if (compareCrash(row->year, row->collision_id, a->year, a->collision_id) > 0) {
-        a->right = insertCrash(a->right, row, h);
+    else if (comparer_accidents(ligne->annee, ligne->id_collision, a->annee, a->id_collision) > 0) {
+        a->droite = inserer_accident(a->droite, ligne, h);
     }
     else {
         *h = 0;
@@ -119,9 +119,9 @@ CrashNode *insertCrash(CrashNode *a, const Row *row, int *h) {
     }
 
     if (*h != 0) {
-        a->balance = a->balance + *h;
-        a = balance(a);
-        if (a->balance == 0) {
+        a->equilibre = a->equilibre + *h;
+        a = equilibrer_avl(a);
+        if (a->equilibre == 0) {
             *h = 0;
         } else {
             *h = 1;
@@ -130,25 +130,25 @@ CrashNode *insertCrash(CrashNode *a, const Row *row, int *h) {
     return a;
 }
 
-void displayCrash(const CrashNode *crash) {
-    printf("\n=== Accident %d - n°%d ===\n", crash->year, crash->collision_id);
+void afficher_accident(const NoeudAccident *accident) {
+    printf("\n=== Accident %d - n°%d ===\n", accident->annee, accident->id_collision);
 
-    VehicleNode *veh = crash->vehicles;
+    NoeudVehicule *veh = accident->vehicules;
     while (veh != NULL) {
-        printf("  Vehicule %s (Motif trajet : %d) :\n", veh->vehicle_id, veh->purpose);
+        printf("  Vehicule %s (Motif trajet : %d) :\n", veh->id_vehicule, veh->trajet);
 
-        VictimNode *vic = veh->victims;
+        NoeudVictime *vic = veh->victimes;
         while (vic != NULL) {
             printf("    - ");
 
-            switch (vic->user_type) {
+            switch (vic->type_usager) {
                 case 1: printf("Conducteur | "); break;
                 case 2: printf("Passager | "); break;
                 case 3: printf("Pieton | "); break;
                 default: printf("Usager inconnu | "); break;
             }
 
-            switch (vic->gender) {
+            switch (vic->genre) {
                 case 1: printf("Homme | "); break;
                 case 2: printf("Femme | "); break;
                 default: printf("Genre inconnu | "); break;
@@ -160,7 +160,7 @@ void displayCrash(const CrashNode *crash) {
                 printf("Age inconnu | ");
             }
 
-            switch (vic->severity) {
+            switch (vic->gravite) {
                 case 1: printf("Indemne\n"); break;
                 case 2: printf("Tue\n"); break;
                 case 3: printf("Blesse grave\n"); break;
@@ -168,52 +168,52 @@ void displayCrash(const CrashNode *crash) {
                 default: printf("Gravite inconnue\n"); break;
             }
 
-            vic = vic->next;
+            vic = vic->suivant;
         }
-        veh = veh->next;
+        veh = veh->suivant;
     }
     printf("===========================\n");
 }
 
-void run_crash_data(FILE *file) {
-    CrashNode *avl = NULL;
+void lancer_mode_accident(FILE *fichier) {
+    NoeudAccident *avl = NULL;
     int h = 0;
-    Row row;
-    CrashNode *crash;
+    Ligne ligne;
+    NoeudAccident *accident;
 
-    while (read_row(file, &row) == 1) {         // creation de l'arbre
-        crash = searchCrash(avl, row.year, row.collision_id);
-        if (crash == NULL) {
+    while (lire_ligne(fichier, &ligne) == 1) {         // creation de l'arbre
+        accident = rechercher_accident(avl, ligne.annee, ligne.id_collision);
+        if (accident == NULL) {
             h = 0;
-            avl = insertCrash(avl, &row, &h);
-            crash = searchCrash(avl, row.year, row.collision_id);
+            avl = inserer_accident(avl, &ligne, &h);
+            accident = rechercher_accident(avl, ligne.annee, ligne.id_collision);
         }
-        crash->vehicles = AddVehicleAndVictim(crash->vehicles, &row);
+        accident->vehicules = ajouter_vehicule_et_victime(accident->vehicules, &ligne);
     }
 
-    int year = -1;
-    while (year != 0) {
+    int annee = -1;
+    while (annee != 0) {
         printf("\nEntrez l'annee de l'accident (2005-2024, ou 0 pour quitter) : ");
-        year = readInt(0, 2024);
+        annee = lire_entier(0, 2024);
 
-        if (year == 0) {
+        if (annee == 0) {
             printf("Fin du mode CRASH_DATA.\n");
         }
-        else if (year < 2005) {
+        else if (annee < 2005) {
             printf("Annee invalide. Veuillez choisir entre 2005 et 2024.\n");
         }
         else {
             printf("Entrez le numero de l'accident (collision_id) : ");
-            int collision_id = readInt(1, 99999999);
+            int id_collision = lire_entier(1, 99999999);
 
-            CrashNode *found = searchCrash(avl, year, collision_id);
-            if (found == NULL) {
-                printf("Accident %d - n°%d introuvable.\n", year, collision_id);
+            NoeudAccident *trouve = rechercher_accident(avl, annee, id_collision);
+            if (trouve == NULL) {
+                printf("Accident %d - n°%d introuvable.\n", annee, id_collision);
             } else {
-                displayCrash(found);
+                afficher_accident(trouve);
             }
         }
     }
 
-    free_avl(avl);
+    liberer_avl(avl);
 }

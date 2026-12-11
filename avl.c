@@ -22,86 +22,86 @@ int min3(int a, int b, int c) {
     return min2(min2(a, b), c);
 }
 
-CrashNode *rotate_left(CrashNode *a) {
-    CrashNode *pivot = a->right;
-    int eq_a = a->balance;
-    int eq_p = pivot->balance;
+NoeudAccident *rotation_gauche(NoeudAccident *a) {
+    NoeudAccident *pivot = a->droite;
+    int eq_a = a->equilibre;
+    int eq_p = pivot->equilibre;
 
-    a->right = pivot->left;
-    pivot->left = a;
+    a->droite = pivot->gauche;
+    pivot->gauche = a;
 
-    a->balance = eq_a - max2(eq_p, 0) - 1;
-    pivot->balance = min3(eq_a - 2, eq_a + eq_p - 2, eq_p - 1);
+    a->equilibre = eq_a - max2(eq_p, 0) - 1;
+    pivot->equilibre = min3(eq_a - 2, eq_a + eq_p - 2, eq_p - 1);
     return pivot;
 }
 
-CrashNode *rotate_right(CrashNode *a) {
-    CrashNode *pivot = a->left;
-    int eq_a = a->balance;
-    int eq_p = pivot->balance;
+NoeudAccident *rotation_droite(NoeudAccident *a) {
+    NoeudAccident *pivot = a->gauche;
+    int eq_a = a->equilibre;
+    int eq_p = pivot->equilibre;
 
-    a->left = pivot->right;
-    pivot->right = a;
+    a->gauche = pivot->droite;
+    pivot->droite = a;
 
-    a->balance = eq_a - min2(eq_p, 0) + 1;
-    pivot->balance = max3(eq_a + 2, eq_a + eq_p + 2, eq_p + 1);
+    a->equilibre = eq_a - min2(eq_p, 0) + 1;
+    pivot->equilibre = max3(eq_a + 2, eq_a + eq_p + 2, eq_p + 1);
 
     return pivot;
 }
 
-CrashNode *double_rotate_left(CrashNode *a) {
-    a->right = rotate_right(a->right);
-    return rotate_left(a);
+NoeudAccident *double_rotation_gauche(NoeudAccident *a) {
+    a->droite = rotation_droite(a->droite);
+    return rotation_gauche(a);
 }
 
-CrashNode *double_rotate_right(CrashNode *a) {
-    a->left = rotate_left(a->left);
-    return rotate_right(a);
+NoeudAccident *double_rotation_droite(NoeudAccident *a) {
+    a->gauche = rotation_gauche(a->gauche);
+    return rotation_droite(a);
 }
 
-CrashNode *balance(CrashNode *a) {
+NoeudAccident *equilibrer_avl(NoeudAccident *a) {
     if (a == NULL) {
         return NULL;
     }
-    if (a->balance >= 2) {
-        if (a->right->balance >= 0) {
-            return rotate_left(a);
+    if (a->equilibre >= 2) {
+        if (a->droite->equilibre >= 0) {
+            return rotation_gauche(a);
         } else {
-            return double_rotate_left(a);
+            return double_rotation_gauche(a);
         }
     }
-    else if (a->balance <= -2) {
-        if (a->left->balance <= 0) {
-            return rotate_right(a);
+    else if (a->equilibre <= -2) {
+        if (a->gauche->equilibre <= 0) {
+            return rotation_droite(a);
         } else {
-            return double_rotate_right(a);
+            return double_rotation_droite(a);
         }
     }
     return a;
 }
 
-void free_avl(CrashNode *root) {
-    if (root == NULL) {
+void liberer_avl(NoeudAccident *racine) {
+    if (racine == NULL) {
         return;
     }
 
-    free_avl(root->left);
-    free_avl(root->right);
+    liberer_avl(racine->gauche);
+    liberer_avl(racine->droite);
 
-    VehicleNode *veh = root->vehicles;
-    VehicleNode *tmp_veh;
+    NoeudVehicule *veh = racine->vehicules;
+    NoeudVehicule *tmp_veh;
     while (veh != NULL) {
-        VictimNode *vic = veh->victims;
-        VictimNode *tmp_vic;
+        NoeudVictime *vic = veh->victimes;
+        NoeudVictime *tmp_vic;
         while (vic != NULL) {
-            tmp_vic = vic->next;
+            tmp_vic = vic->suivant;
             free(vic);
             vic = tmp_vic;
         }
-        tmp_veh = veh->next;
+        tmp_veh = veh->suivant;
         free(veh);
         veh = tmp_veh;
     }
 
-    free(root);
+    free(racine);
 }

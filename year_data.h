@@ -5,24 +5,25 @@
 #include <stdlib.h>
 #include "csv.h"
 #include "utils.h"
+#include "crash_data.h"
 
-#define START_YEAR 2005
-#define END_YEAR   2024
-#define NB_YEARS   20 // bornes des annees (2024 - 2005 + 1 = 20 ans)
+#define ANNEE_DEBUT 2005
+#define ANNEE_FIN   2024
+#define NB_ANNEES   20 // bornes des annees (2024 - 2005 + 1 = 20 ans)
 
 
 typedef struct {
-    int total_accidents;
-    int unharmed;         //severity == 1 : indemne 
-    int killed;           // severity == 2 : tué 
-    int serious_injuries; // severity == 3 : blessé grave 
-    int light_injuries;   // severity == 4 : blessé léger 
-} YearStats;
+    int nb_accidents;
+    int indemnes;         //severity == 1 : indemne 
+    int tues;           // severity == 2 : tué 
+    int blesses_graves; // severity == 3 : blessé grave 
+    int blesses_legers;   // severity == 4 : blessé léger 
+} StatsAnnee;
 
 
-void add_victim(YearStats *stats, const Row *row);
-void add_accident(YearStats *stats, const Row *row, int *last_year, int *last_collision_id);
-void display_year_stats(int year, const YearStats *stats);
-void run_year_data(FILE *file);
+void compter_victime(StatsAnnee *stats, const Ligne *ligne);
+NoeudAccident *ajouter_accident(StatsAnnee *stats, const Ligne *ligne, NoeudAccident *avl);
+void afficher_stats_annee(int annee, const StatsAnnee *stats);
+void lancer_mode_annee(FILE *fichier);
 
 #endif
