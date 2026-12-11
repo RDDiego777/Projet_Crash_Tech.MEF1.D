@@ -118,7 +118,7 @@ void pyramide(NoeudAge *tete, int mode, int filtre_type, int filtre_genre) {
         }
 
         for (int k=0; k<(int)(pourcentage * 2); k++) { // barre visuelle proportionnelle au %
-            printf("#");
+            printf("█");
         }
         printf(" | %5.2f %%\n", pourcentage);
 
