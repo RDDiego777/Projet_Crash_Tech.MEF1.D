@@ -80,7 +80,7 @@ NoeudAccident *equilibrer_avl(NoeudAccident *a) {
     return a;
 }
 
-void liberer_avl(NoeudAccident *racine) {
+void liberer_avl(NoeudAccident *racine) { // libere tt l avl en parcours postfixe (enfants -> victimes -> veh -> noeud)
     if (racine == NULL) {
         return;
     }
