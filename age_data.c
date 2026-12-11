@@ -1,7 +1,7 @@
 
 #include "age_data.h"
 
-AgeNode *createAge(int age){
+AgeNode *createAge(int age){ // cree un nv maillon pr un age
     AgeNode *new = malloc(sizeof(AgeNode));
     if (new==NULL) {
         printf("Erreur d'allocation de mémoire.\n");
@@ -10,6 +10,7 @@ AgeNode *createAge(int age){
 
     new->age = age;
     new->next = NULL;
+    // init du tab 4x3 a 0
     for (int i = 0; i<4; i++) {
         for (int j=0; j<3; j++) {
             new->tab[i][j] = 0;
@@ -23,7 +24,7 @@ AgeNode *insertAge(AgeNode *head, const Row *row) {
         return head;
     }
 
-    int age = row->year - row->birth_year;
+    int age = row->year - row->birth_year; // calcul de l age au moment de l accident(on filtre les ages improbables)
     if (age<0 || age>123) {
         return head;
     }
@@ -38,19 +39,19 @@ AgeNode *insertAge(AgeNode *head, const Row *row) {
         g = row->gender;
     }
 
-    if (head == NULL || age < head->age) {
+    if (head == NULL || age < head->age) { // cas 1 : liste vide ou age plus petit que le 1er maillon -> insertion en tete
         AgeNode *new = createAge(age);
         new->tab[ut][g]++;
         new->next = head;
         return new;
     }
 
-    if (head->age == age) {
+    if (head->age == age) { // cas 2 : c deja le 1er maillon -> on incremente juste la bonne case
         head->tab[ut][g]++;
         return head;
     }
 
-    AgeNode *current = head;
+    AgeNode *current = head; // cas 3 : on avance dans la liste tant que l age suivant est plus petit
     while (current->next != NULL && current->next->age < age) {
         current = current->next;
     }
@@ -67,11 +68,12 @@ AgeNode *insertAge(AgeNode *head, const Row *row) {
     return head;
 }
 
-int get_age_count(const AgeNode *node, int filter_type, int filter_gender) {
+int get_age_count(const AgeNode *node, int filter_type, int filter_gender) { // additionne les compteurs d un maillon selon les filtres choisis (0 = tout prendre)
+    // parcours pr calculer le nb total de victimes correspondant au filtre
     int sum=0;
     for (int ut=0; ut<4; ut++) {
         for (int g=0; g<3; g++) {
-            if (filter_type==0 || filter_type==ut) { // 0 = not filter
+            if (filter_type==0 || filter_type==ut) { // 0 = pas de filtre
                 if (filter_gender == 0 || filter_gender == g) {
                     sum += node->tab[ut][g];
                 }
@@ -95,7 +97,8 @@ void pyramid(AgeNode *head, int mode, int filter_type, int filter_gender) {
 
     float percent;
     int count;
-
+ 
+    //parcours pour afficher chaque ligne d age
     current = head;
     while (current != NULL) {
         count = get_age_count(current, filter_type, filter_gender);
@@ -114,7 +117,7 @@ void pyramid(AgeNode *head, int mode, int filter_type, int filter_gender) {
             printf("Conducteurs : %4d  Passagers : %4d  Pietons : %4d | ", cond, pass, piet);
         }
 
-        for (int k=0; k<(int)(percent * 2); k++) {
+        for (int k=0; k<(int)(percent * 2); k++) { // barre visuelle proportionnelle au %
             printf("#");
         }
         printf(" | %5.2f %%\n", percent);
@@ -123,23 +126,25 @@ void pyramid(AgeNode *head, int mode, int filter_type, int filter_gender) {
     }
 }
 
-void freeList(AgeNode *head) {
+void freeList(AgeNode *head) { // libere tous les maillons de la liste chainee pr eviter les fuites memoire
     AgeNode *temp;
 
     while (head != NULL) {
-        temp = head->next;
+        temp = head->next; // on sauvegarde le suivant avant de free
         free(head);
         head = temp;
     }
 }
 
-void run_age_data(FILE *file) {
+void run_age_data(FILE *file) { // fct principale du mode AGE_DATA
     AgeNode *head = NULL;
-    Row row;
+    Row row; 
+    // lecture de tout le csv et construction de la liste triee
     while (read_row(file, &row) == 1) {
         head = insertAge(head, &row);
     }
 
+    // menu interactif pour choisir la pyramide et les filtres
     int choice = -1;
 
     while (choice != 0) {
