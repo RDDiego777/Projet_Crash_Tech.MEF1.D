@@ -8,7 +8,7 @@
 
 #define START_YEAR 2005
 #define END_YEAR   2024
-#define NB_YEARS   20
+#define NB_YEARS   20 // bornes des annees (2024 - 2005 + 1 = 20 ans)
 
 
 typedef struct {
