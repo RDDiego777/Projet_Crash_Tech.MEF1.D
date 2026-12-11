@@ -163,7 +163,9 @@ void afficher_accident(const NoeudAccident *accident) {
 
     NoeudVehicule *veh = accident->vehicules;
     while (veh != NULL) {
-        printf("  Vehicule %s (Motif trajet : %d) :\n", veh->id_vehicule, veh->trajet);
+        printf("  Vehicule %s (Motif trajet : ) :\n", veh->id_vehicule, veh->trajet);
+        afficher_motif(veh->purpose);
+        printf(") :\n");
 
         NoeudVictime *vic = veh->victimes;
         while (vic != NULL) {
