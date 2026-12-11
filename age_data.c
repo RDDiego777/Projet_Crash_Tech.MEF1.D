@@ -136,8 +136,8 @@ void pyramide(NoeudAge *tete, int mode, int filtre_type, int filtre_genre) {
                 if (filtre_genre == 2) { h = 0; }
                 if (filtre_genre == 1) { f = 0; }
 
-                afficher_barre(h * 200 / somme, BLEU);
-                afficher_barre(f * 200 / somme, ROSE);
+                afficher_barre(h * 1000 / somme, BLEU);
+                afficher_barre(f * 1000 / somme, ROSE);
             } else {
                 int cond = compter_age(courant, 1, filtre_genre);
                 int pass = compter_age(courant, 2, filtre_genre);
@@ -152,9 +152,9 @@ void pyramide(NoeudAge *tete, int mode, int filtre_type, int filtre_genre) {
                     piet = 0; 
                 }
 
-                afficher_barre(cond * 200 / somme, VERT);
-                afficher_barre(pass * 200 / somme, JAUNE);
-                afficher_barre(piet * 200 / somme, ROUGE);
+                afficher_barre(cond * 1000 / somme, VERT);
+                afficher_barre(pass * 1000 / somme, JAUNE);
+                afficher_barre(piet * 1000 / somme, ROUGE);
             }
             printf("\n");
         }
