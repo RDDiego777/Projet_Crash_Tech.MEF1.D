@@ -130,6 +130,34 @@ NoeudAccident *inserer_accident(NoeudAccident *a, const Ligne *ligne, int *h) {
     return a;
 }
 
+void afficher_motif(int motif)
+{
+    switch (motif) {
+        case 1:
+            printf("Domicile - travail");
+            break;
+        case 2:
+            printf("Domicile - ecole");
+            break;
+        case 3:
+            printf("Courses");
+            break;
+        case 4:
+            printf("Deplacement professionnel");
+            break;
+        case 5:
+            printf("Loisirs");
+            break;
+        case -1:
+        case 0:
+            printf("Non renseigne");
+            break;
+        default:
+            printf("Autre");
+            break;
+    }
+}
+
 void afficher_accident(const NoeudAccident *accident) {
     printf("\n=== Accident %d - n°%d ===\n", accident->annee, accident->id_collision);
 
