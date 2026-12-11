@@ -30,10 +30,10 @@ int main(int argc, char *argv[]){
 
     fgets(header, 200, file);
 
-    if(argv[1]=="YEAR_DATA"){
+    if(strcmp(argv[1], "YEAR_DATA") == 0){
         run_year_data(file);
     }
-    else if(argv[1]=="AGE_DATA"){
+    else if(strcmp(argv[1], "AGE_DATA"){
         run_age_data(file);
     }
     else{
