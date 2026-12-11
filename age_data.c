@@ -1,5 +1,12 @@
 
 #include "age_data.h"
+#define BLEU   "\033[34m"
+#define ROSE   "\033[95m"
+#define NORMAL "\033[0m"
+#define VERT   "\033[32m"
+#define JAUNE  "\033[33m"
+#define ROUGE  "\033[31m"
+
 
 NoeudAge *creer_age(int age){ // cree un nv maillon pr un age
     NoeudAge *nouveau = malloc(sizeof(NoeudAge));
@@ -83,6 +90,14 @@ int compter_age(const NoeudAge *noeud, int filtre_type, int filtre_genre) { // a
     return somme;
 }
 
+void afficher_barre(int longueur, char couleur[]){
+    printf("%s", couleur);
+    for (int k = 0; k < longueur; k++) {
+        printf("█");
+    }
+    printf(NORMAL);
+}
+
 void pyramide(NoeudAge *tete, int mode, int filtre_type, int filtre_genre) {
     int somme = 0;
     NoeudAge *courant = tete;
@@ -95,6 +110,14 @@ void pyramide(NoeudAge *tete, int mode, int filtre_type, int filtre_genre) {
         return;
     }
 
+    if (mode == 1) {
+        printf("\n%s█%s Hommes   %s█%s Femmes\n\n", BLEU, NORMAL, ROSE, NORMAL);
+    } 
+    else {
+        printf("\n%s█%s Conducteurs   %s█%s Passagers   %s█%s Pietons\n\n",
+               VERT, NORMAL, JAUNE, NORMAL, ROUGE, NORMAL);
+    }
+
     float pourcentage;
     int nb;
  
@@ -102,29 +125,44 @@ void pyramide(NoeudAge *tete, int mode, int filtre_type, int filtre_genre) {
     courant = tete;
     while (courant != NULL) {
         nb = compter_age(courant, filtre_type, filtre_genre);
-        pourcentage = nb * 100.0 / somme;
 
-        printf("%3d ans | ", courant->age);
+        if (nb > 0) {
+            pourcentage = nb * 100.0 / somme;
+            printf("%3d ans | %5.2f %% | ", courant->age, pourcentage);
 
-        if (mode==1) {
-            int h = compter_age(courant, filtre_type, 1);
-            int f = compter_age(courant, filtre_type, 2);
-            printf("Hommes : %4d  Femmes : %4d | ", h, f);
-        } else if (mode==2) {
-            int cond = compter_age(courant, 1, filtre_genre);
-            int pass = compter_age(courant, 2, filtre_genre);
-            int piet = compter_age(courant, 3, filtre_genre);
-            printf("Conducteurs : %4d  Passagers : %4d  Pietons : %4d | ", cond, pass, piet);
+            if (mode == 1) {
+                int h = compter_age(courant, filtre_type, 1);
+                int f = compter_age(courant, filtre_type, 2);
+                if (filtre_genre == 2) { h = 0; }
+                if (filtre_genre == 1) { f = 0; }
+
+                afficher_barre(h * 200 / somme, BLEU);
+                afficher_barre(f * 200 / somme, ROSE);
+            } else {
+                int cond = compter_age(courant, 1, filtre_genre);
+                int pass = compter_age(courant, 2, filtre_genre);
+                int piet = compter_age(courant, 3, filtre_genre);
+                if (filtre_type != 0 && filtre_type != 1){
+                    cond = 0; 
+                }
+                if (filtre_type != 0 && filtre_type != 2){
+                    pass = 0; 
+                }
+                if (filtre_type != 0 && filtre_type != 3){
+                    piet = 0; 
+                }
+
+                afficher_barre(cond * 200 / somme, VERT);
+                afficher_barre(pass * 200 / somme, JAUNE);
+                afficher_barre(piet * 200 / somme, ROUGE);
+            }
+            printf("\n");
         }
-
-        for (int k=0; k<(int)(pourcentage * 2); k++) { // barre visuelle proportionnelle au %
-            printf("█");
-        }
-        printf(" | %5.2f %%\n", pourcentage);
 
         courant = courant->suivant;
     }
 }
+
 
 void liberer_liste(NoeudAge *tete) { // libere tous les maillons de la liste chainee pr eviter les fuites memoire
     NoeudAge *tmp;
