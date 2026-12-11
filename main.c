@@ -7,21 +7,38 @@
 #include <string.h>
 #include "csv.h"
 
-int main(){
+int main(int argc, char *argv[]){
+    
     FILE *file = NULL;
     char header[200];
-    Row row;
-    int nb_rows = 0;
 
-    file = fopen("cy_crash_tech_small_sorted.csv", "r");                            //TEST 
+    if(argc!=3){
+        printf("Utilisation : ./crashTech MODE fichier.csv \nMODE : YEAR_DATA, AGE_DATA ou CRASH_DATA");
+        exit(1);
+    }
+
+    if (strcmp(argv[1], "YEAR_DATA") != 0 && strcmp(argv[1], "AGE_DATA") != 0 && strcmp(argv[1], "CRASH_DATA") != 0){
+        printf("Choisir MODE : YEAR_DATA, AGE_DATA ou CRASH_DATA");
+        exit(1);
+    }
+    
+    file = fopen("argv[2]", "r");                           
     if (file == NULL) {
-        printf("Ouverture du fichier impossible\n");
+        printf("Ouverture du fichier %s impossible\n", argv[2]);
         exit(1);
     }
 
     fgets(header, 200, file);
 
-    run_age_data(file);
+    if(argv[1]="YEAR_DATA"){
+        run_year_data(file);
+    }
+    else if(argv[1]="AGE_DATA"){
+        run_age_data(file);
+    }
+    else{
+        run_crash_data(file);
+    }
     
     fclose(file);
     return 0;
