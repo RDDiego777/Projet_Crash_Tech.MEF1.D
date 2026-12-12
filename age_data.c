@@ -1,4 +1,3 @@
-
 #include "age_data.h"
 #define BLEU   "\033[34m"
 #define ROSE   "\033[95m"
@@ -7,19 +6,18 @@
 #define JAUNE  "\033[33m"
 #define ROUGE  "\033[31m"
 
-
-NoeudAge *creer_age(int age){ // cree un nv maillon pr un age
+NoeudAge *creer_age(int age) { // cree un nv maillon pr un age
     NoeudAge *nouveau = malloc(sizeof(NoeudAge));
-    if (nouveau==NULL) {
-        printf("Erreur d'allocation de mémoire.\n");
+    if (nouveau == NULL) {
+        printf("Erreur d'allocation de memoire.\n");
         exit(1);
     }
 
     nouveau->age = age;
     nouveau->suivant = NULL;
     // init du tab 4x3 a 0
-    for (int i = 0; i<4; i++) {
-        for (int j=0; j<3; j++) {
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 3; j++) {
             nouveau->tab[i][j] = 0;
         }
     }
@@ -31,8 +29,8 @@ NoeudAge *inserer_age(NoeudAge *tete, const Ligne *ligne) {
         return tete;
     }
 
-    int age = ligne->annee - ligne->annee_naissance; // calcul de l age au moment de l accident(on filtre les ages improbables)
-    if (age<0 || age>123) {
+    int age = ligne->annee - ligne->annee_naissance; // calcul de l age au moment de l accident (on filtre les ages improbables)
+    if (age < 0 || age > 123) {
         return tete;
     }
 
@@ -42,7 +40,7 @@ NoeudAge *inserer_age(NoeudAge *tete, const Ligne *ligne) {
     }
 
     int g = 0;
-    if (ligne->genre==1 || ligne->genre == 2) {
+    if (ligne->genre == 1 || ligne->genre == 2) {
         g = ligne->genre;
     }
 
@@ -66,21 +64,20 @@ NoeudAge *inserer_age(NoeudAge *tete, const Ligne *ligne) {
     if (courant->suivant != NULL && courant->suivant->age == age) {
         courant->suivant->tab[ut][g]++;
     } else {
-        NoeudAge *nouvel_age =creer_age(age);
+        NoeudAge *nouvel_age = creer_age(age);
         nouvel_age->tab[ut][g]++;
-        nouvel_age->suivant =courant->suivant;
-        courant->suivant =nouvel_age;
+        nouvel_age->suivant = courant->suivant;
+        courant->suivant = nouvel_age;
     }
 
     return tete;
 }
 
 int compter_age(const NoeudAge *noeud, int filtre_type, int filtre_genre) { // additionne les compteurs d un maillon selon les filtres choisis (0 = tout prendre)
-    // parcours pr calculer le nb total de victimes correspondant au filtre
-    int somme=0;
-    for (int ut=0; ut<4; ut++) {
-        for (int g=0; g<3; g++) {
-            if (filtre_type==0 || filtre_type==ut) { // 0 = pas de filtre
+    int somme = 0;
+    for (int ut = 0; ut < 4; ut++) {
+        for (int g = 0; g < 3; g++) {
+            if (filtre_type == 0 || filtre_type == ut) { // 0 = pas de filtre
                 if (filtre_genre == 0 || filtre_genre == g) {
                     somme += noeud->tab[ut][g];
                 }
@@ -90,7 +87,7 @@ int compter_age(const NoeudAge *noeud, int filtre_type, int filtre_genre) { // a
     return somme;
 }
 
-void afficher_barre(int longueur, char couleur[]){
+void afficher_barre(int longueur, char couleur[]) {
     printf("%s", couleur);
     for (int k = 0; k < longueur; k++) {
         printf("█");
@@ -98,7 +95,8 @@ void afficher_barre(int longueur, char couleur[]){
     printf(NORMAL);
 }
 
-void pyramide(NoeudAge *tete, int mode, int filtre_type, int filtre_genre) {
+void pyramide(NoeudAge *tete, int mode, int filtre_type, int filtre_genre, int tranche) {
+    // 1er parcours pr calculer le nb total de victimes correspondant au filtre
     int somme = 0;
     NoeudAge *courant = tete;
     while (courant != NULL) {
@@ -106,63 +104,77 @@ void pyramide(NoeudAge *tete, int mode, int filtre_type, int filtre_genre) {
         courant = courant->suivant;
     }
     if (somme == 0) {
-        printf("Aucune victime pour ce filtre ! \n");
+        printf("Aucune victime pour ce filtre !\n");
         return;
     }
 
     if (mode == 1) {
         printf("\n%s█%s Hommes   %s█%s Femmes\n\n", BLEU, NORMAL, ROSE, NORMAL);
-    } 
-    else {
+    } else {
         printf("\n%s█%s Conducteurs   %s█%s Passagers   %s█%s Pietons\n\n",
                VERT, NORMAL, JAUNE, NORMAL, ROUGE, NORMAL);
     }
 
+    // si on regroupe par tranche, les % sont plus gros donc on reduit un peu l echelle pr pas que la barre deborde
+    int echelle = 1000;
+    if (tranche > 1) {
+        echelle = 300;
+    }
+
     float pourcentage;
-    int nb;
- 
-    //parcours pour afficher chaque ligne d age
+
+    // 2e parcours : on regroupe les maillons qui sont dans la meme tranche [debut, fin]
     courant = tete;
     while (courant != NULL) {
-        nb = compter_age(courant, filtre_type, filtre_genre);
+        int debut = (courant->age / tranche) * tranche; // ex: si tranche=5 et age=18 -> debut=15
+        int fin = debut + tranche - 1;                  // -> fin=19 (tranche 15-19 ans)
+
+        int nb = 0;
+        int h = 0, f = 0;
+        int cond = 0, pass = 0, piet = 0;
+
+        // on additionne tous les ages de la liste qui rentrent dans [debut, fin]
+        while (courant != NULL && courant->age <= fin) {
+            nb += compter_age(courant, filtre_type, filtre_genre);
+            if (mode == 1) {
+                h += compter_age(courant, filtre_type, 1);
+                f += compter_age(courant, filtre_type, 2);
+            } else {
+                cond += compter_age(courant, 1, filtre_genre);
+                pass += compter_age(courant, 2, filtre_genre);
+                piet += compter_age(courant, 3, filtre_genre);
+            }
+            courant = courant->suivant;
+        }
 
         if (nb > 0) {
             pourcentage = nb * 100.0 / somme;
-            printf("%3d ans | %5.2f %% | ", courant->age, pourcentage);
+
+            if (tranche == 1) {
+                printf("%3d ans     | %5.2f %% | ", debut, pourcentage);
+            } else {
+                printf("%3d-%3d ans | %5.2f %% | ", debut, fin, pourcentage);
+            }
 
             if (mode == 1) {
-                int h = compter_age(courant, filtre_type, 1);
-                int f = compter_age(courant, filtre_type, 2);
                 if (filtre_genre == 2) { h = 0; }
                 if (filtre_genre == 1) { f = 0; }
 
-                afficher_barre(h * 1000 / somme, BLEU);
-                afficher_barre(f * 1000 / somme, ROSE);
+                afficher_barre(h * echelle / somme, BLEU);
+                afficher_barre(f * echelle / somme, ROSE);
             } else {
-                int cond = compter_age(courant, 1, filtre_genre);
-                int pass = compter_age(courant, 2, filtre_genre);
-                int piet = compter_age(courant, 3, filtre_genre);
-                if (filtre_type != 0 && filtre_type != 1){
-                    cond = 0; 
-                }
-                if (filtre_type != 0 && filtre_type != 2){
-                    pass = 0; 
-                }
-                if (filtre_type != 0 && filtre_type != 3){
-                    piet = 0; 
-                }
+                if (filtre_type != 0 && filtre_type != 1) { cond = 0; }
+                if (filtre_type != 0 && filtre_type != 2) { pass = 0; }
+                if (filtre_type != 0 && filtre_type != 3) { piet = 0; }
 
-                afficher_barre(cond * 1000 / somme, VERT);
-                afficher_barre(pass * 1000 / somme, JAUNE);
-                afficher_barre(piet * 1000 / somme, ROUGE);
+                afficher_barre(cond * echelle / somme, VERT);
+                afficher_barre(pass * echelle / somme, JAUNE);
+                afficher_barre(piet * echelle / somme, ROUGE);
             }
             printf("\n");
         }
-
-        courant = courant->suivant;
     }
 }
-
 
 void liberer_liste(NoeudAge *tete) { // libere tous les maillons de la liste chainee pr eviter les fuites memoire
     NoeudAge *tmp;
@@ -176,13 +188,13 @@ void liberer_liste(NoeudAge *tete) { // libere tous les maillons de la liste cha
 
 void lancer_mode_age(FILE *fichier) { // fct principale du mode AGE_DATA
     NoeudAge *tete = NULL;
-    Ligne ligne; 
+    Ligne ligne;
     // lecture de tout le csv et construction de la liste triee
     while (lire_ligne(fichier, &ligne) == 1) {
         tete = inserer_age(tete, &ligne);
     }
 
-    // menu interactif pour choisir la pyramide et les filtres
+    // menu interactif pour choisir la pyramide, les filtres et la tranche d age
     int choix = -1;
 
     while (choix != 0) {
@@ -196,24 +208,24 @@ void lancer_mode_age(FILE *fichier) { // fct principale du mode AGE_DATA
 
         if (choix == 0) {
             printf("Fin du mode AGE_DATA.\n");
-        } else if (choix==1 || choix==2) {
-            int filtre_type=0;
-            int filtre_genre=0;
-            printf("Filtrer par type d'usager ? (0 = Tous, 1 = Conducteur, 2 = Passager, 3 = Pieton) : ");
+        } else if (choix == 1 || choix == 2) {
+            int filtre_type = 0;
+            int filtre_genre = 0;
+            int tranche = 1;
 
+            printf("Filtrer par type d'usager ? (0 = Tous, 1 = Conducteur, 2 = Passager, 3 = Pieton) : ");
             filtre_type = lire_entier(0, 3);
 
             printf("Filtrer par genre ? (0 = Tous, 1 = Homme, 2 = Femme) : ");
             filtre_genre = lire_entier(0, 2);
 
-            pyramide(tete, choix, filtre_type, filtre_genre);
+            printf("Taille des tranches d'age (1 = age par age, 5 = par 5 ans, 10 = par 10 ans...) : ");
+            tranche = lire_entier(1, 100);
+
+            pyramide(tete, choix, filtre_type, filtre_genre, tranche);
         } else {
             printf("Choix invalide.\n");
         }
     }
     liberer_liste(tete);
 }
-
-
-
-
