@@ -18,8 +18,8 @@ En plus des fonctionnalités de base, plusieurs améliorations ont été intégr
 
 * **Interface terminal colorée :** utilisation de séquences d'échappement ANSI pour mettre en couleur les menus, les titres et les résultats afin de faciliter la lecture dans le terminal.
 * **Pyramide des âges personnalisée :** refonte visuelle des barres de pourcentage dans le mode `AGE_DATA` (remplacement des caractères `#` classiques par un affichage graphique coloré plus lisible).
-* **Robustesse des saisies clavier (`utils.c`) :** implémentation d'une fonction `readInt` qui vérifie les bornes attendues et vide automatiquement le tampon d'entrée (`stdin`) pour éviter toute boucle infinie en cas de saisie invalide (lettres, caractères spéciaux, valeurs hors limites).
-* **Gestion stricte de la mémoire :** libération complète de toutes les allocations dynamiques avant la fermeture du programme (`freeList` pour la liste chaînée et `free_avl` en parcours postfixe pour l'arbre AVL et ses listes imbriquées).
+* **Robustesse des saisies clavier (`utils.c`) :** implémentation d'une fonction `lire_entier` qui vérifie les bornes attendues et vide automatiquement le tampon d'entrée (`stdin`) pour éviter toute boucle infinie en cas de saisie invalide (lettres, caractères spéciaux, valeurs hors limites).
+* **Gestion stricte de la mémoire :** libération complète de toutes les allocations dynamiques avant la fermeture du programme (`liberer_liste` pour la liste chaînée et `liberer_avl` en parcours postfixe pour l'arbre AVL et ses listes imbriquées).
 
 ---
 
@@ -34,7 +34,7 @@ En plus des fonctionnalités de base, plusieurs améliorations ont été intégr
 ## Architecture du projet
 
 * `main.c` : point d'entrée du programme, vérifie les arguments en ligne de commande, ouvre le fichier CSV et lance le mode demandé.
-* `csv.h` / `csv.c` : lecture et découpage ligne par ligne du fichier CSV dans une structure `Row`.
+* `csv.h` / `csv.c` : lecture et découpage ligne par ligne du fichier CSV dans une structure `Ligne`.
 * `utils.h` / `utils.c` : fonctions utilitaires partagées (saisie sécurisée d'entiers au clavier).
 * `year_data.h` / `year_data.c` : gestion du mode `YEAR_DATA` (tableau statique et affichage des bilans annuels).
 * `age_data.h` / `age_data.c` : gestion du mode `AGE_DATA` (liste chaînée triée, filtres croisés et pyramide des âges).
