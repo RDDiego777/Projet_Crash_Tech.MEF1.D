@@ -28,7 +28,11 @@ int main(int argc, char *argv[]){
         exit(1);
     }
 
-    fgets(entete, 200, fichier);
+    if (fgets(entete, 200, fichier) == NULL) {
+    printf("Fichier vide ou illisible.\n");
+    fclose(fichier);
+    exit(1);
+   }
 
     if(strcmp(argv[1], "YEAR_DATA")==0){
         lancer_mode_annee(fichier);
